@@ -1,0 +1,6 @@
+_target_: rfd3.metrics.foldability_loss.RamachandranLoss
+weight: 0.1
+t_low_threshold: 1.0
+helix_penalty_only: false  # if true, only penalize non-helical/non-sheet
+time_weight: true
+margin_deg: 5.0

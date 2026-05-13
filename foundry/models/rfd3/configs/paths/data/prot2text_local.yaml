@@ -1,0 +1,20 @@
+# Local paths for Prot2Text text-conditioned training.
+# Derived from configs/paths/data/default.yaml but points at our local Prot2Text tree.
+
+# Prot2Text text-conditioned training data dir (produced by
+# COT_enzyme_design/scripts/build_enzyme_text_dataset.py).
+prot2text_enzyme_dir: /home/ubuntu/cqr_files/protein_design/COT_enzyme_design/Prot2Text-Data/rfd3_monomer_64_1024
+
+# Disable the PDB/distillation datasets that aren't present locally; the
+# design_base default pulls from /projects/ml/... which doesn't exist here.
+pdb_data_dir: null
+pdb_parquet_dir: null
+monomer_distillation_data_dir: null
+monomer_distillation_parquet_dir: null
+
+# Everything below is either null (off) or points at nothing sensitive.
+failed_examples_dir: null
+design_benchmark_data_dir: null
+design_model_weight_dir: null
+residue_cache_dir: null
+cif_cache_dir: null

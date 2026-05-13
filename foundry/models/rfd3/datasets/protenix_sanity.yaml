@@ -1,0 +1,17 @@
+# Top-level datasets config for the Protenix sanity-check finetune.
+# Replaces Prot2Text with the small Protenix experimental-PDB subset and uses
+# fixed-zero text_pool (=> BiomedBERT effectively bypassed).
+
+defaults:
+  - design_base
+  - train/protenix_sanity@train.protenix_sanity
+  - val/protenix_sanity_val@val.protenix_sanity_val
+  - _self_
+
+train:
+  pdb: null
+
+val:
+  unconditional: null
+  unconditional_deep: null
+  indexed: null

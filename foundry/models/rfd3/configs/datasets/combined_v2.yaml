@@ -1,0 +1,15 @@
+# Top-level: AFDB-plDDT-filtered + RCSB-PDB-cleaned combined dataset.
+
+defaults:
+  - design_base
+  - train/combined_v2_train@train.combined_v2
+  - val/combined_v2_val@val.combined_v2_val
+  - _self_
+
+train:
+  pdb: null
+
+val:
+  unconditional: null
+  unconditional_deep: null
+  indexed: null

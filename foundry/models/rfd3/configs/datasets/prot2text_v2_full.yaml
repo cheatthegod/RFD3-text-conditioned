@@ -1,0 +1,16 @@
+# v2.0: top-level datasets config for SwissProt+AFDB expanded text-conditioned training.
+# Inherits design_base, swaps in train_v2_full + val_v2_full.
+
+defaults:
+  - design_base
+  - train/prot2text_v2_full@train.prot2text_v2_full
+  - val/prot2text_v2_val@val.prot2text_v2_val
+  - _self_
+
+train:
+  pdb: null
+
+val:
+  unconditional: null
+  unconditional_deep: null
+  indexed: null

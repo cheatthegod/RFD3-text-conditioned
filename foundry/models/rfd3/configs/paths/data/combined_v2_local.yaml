@@ -1,0 +1,16 @@
+# Combined AFDB-plDDT-filtered + RCSB-PDB-cleaned dataset paths.
+
+prot2text_enzyme_dir: /data/workspace/caiqingran/protein_design_v2/data_combined
+prot2text_v2_dir: /data/workspace/caiqingran/protein_design_v2/data_combined
+rcsb_proteinchat_dir: /data/workspace/caiqingran/protein_design_v2/data_combined
+combined_v2_dir: /data/workspace/caiqingran/protein_design_v2/data_combined
+
+pdb_data_dir: null
+pdb_parquet_dir: null
+monomer_distillation_data_dir: null
+monomer_distillation_parquet_dir: null
+failed_examples_dir: null
+design_benchmark_data_dir: null
+design_model_weight_dir: null
+residue_cache_dir: null
+cif_cache_dir: null

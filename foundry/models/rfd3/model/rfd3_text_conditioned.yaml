@@ -1,0 +1,8 @@
+# Model config wiring Path A text conditioning into the stock RFD3 net.
+# Defaults chain adds the text_conditioning component under `net.text_conditioning`.
+
+defaults:
+  - rfd3_base
+  - components/text_conditioning@net.text_conditioning
+  - components/lora@net.lora
+  - _self_

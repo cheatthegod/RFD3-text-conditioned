@@ -1,0 +1,48 @@
+# @package _global_
+# v2.0 architecture × RCSB-PDB ProteinChat-style data.
+# Real experimental structures + paper abstract / polymer entity descriptions.
+
+defaults:
+  - override /model: rfd3_text_conditioned_v2
+  - override /datasets: rcsb_proteinchat
+  - override /paths/data: rcsb_proteinchat_local
+  - _self_
+
+paths:
+  log_dir: /data/workspace/caiqingran/protein_design_v2/logs/rfd3_proteinchat
+
+name: rfd3-proteinchat-v2
+tags:
+  - text-conditioning
+  - v2.0
+  - cross-attn
+  - rcsb-pdb
+project: rfd3_proteinchat
+
+# Hot-start from RFD3 base ckpt (epoch 570).
+ckpt_path: ${oc.env:FOUNDRY_CKPT_V2,/data/workspace/caiqingran/protein_design_v2/ckpts/rfd3_latest.ckpt}
+
+trainer:
+  # Real PDB dataset is smaller (~120-130K post-filter), so 6 epochs match
+  # roughly the same examples-seen as v1.3's 3 epochs on 244K.
+  # max_epochs = 570 base + 1 auto-incr + 6 new = 577.
+  max_epochs: 577
+  n_examples_per_epoch: 120000           # actual will be auto-set when csv loads; this is a cap.
+  precision: bf16-mixed
+  grad_accum_steps: 8
+  validate_every_n_epochs: 1
+  checkpoint_every_n_epochs: 1
+  prevalidate: false
+  limit_val_batches: 50
+  simple_val_loss: true
+
+dataloader:
+  val:
+    n_fallback_retries: 4
+
+text_cfg_drop_prob: 0.15
+
+datasets:
+  global_transform_args:
+    meta_conditioning_probabilities:
+      calculate_hbonds: 0.0

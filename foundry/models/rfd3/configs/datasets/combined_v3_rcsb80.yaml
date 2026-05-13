@@ -1,0 +1,13 @@
+# combined_v3 dataset cfg with extra rcsb80 val loader.
+defaults:
+  - design_base
+  - train/combined_v3_train@train.combined_v3
+  - val/combined_v2_val@val.combined_v2_val
+  - val/val_rcsb80@val.val_rcsb80
+  - _self_
+train:
+  pdb: null
+val:
+  unconditional: null
+  unconditional_deep: null
+  indexed: null

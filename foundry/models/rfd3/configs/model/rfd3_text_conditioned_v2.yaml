@@ -1,0 +1,21 @@
+# v2.0 model config: PubMedBERT-large + GatedCrossAttention + LoRA r=32.
+# See RFD3_Text_Conditioned_FineTuning_Plan_v2.md.
+
+defaults:
+  - rfd3_base
+  - components/text_conditioning_v2@net.text_conditioning
+  - components/lora_v2@net.lora
+  - _self_
+
+# Inject text cross-attention config into LocalTokenTransformer.
+# n_block defaults to 18 in rfd3_net.yaml; every_k=6 -> cross-attn at blocks 6/12/18.
+net:
+  diffusion_module:
+    diffusion_transformer:
+      text_cross_attn:
+        every_k: 6
+        n_heads: 8
+        dropout: 0.0
+        # c_text_hidden equals c_token (see RFD3_diffusion_module.LocalTokenTransformer).
+        # The text hidden has already been projected to c_token by TextHiddenProjection.
+        c_text_hidden: 768

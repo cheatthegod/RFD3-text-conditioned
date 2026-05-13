@@ -1,0 +1,26 @@
+# v1.2 LoRA configuration. See RFD3_Text_Conditioned_FineTuning_Plan.md §6.3.
+#
+# target_suffixes:
+#   Final-segment names of nn.Linear modules that get wrapped by LoRALinear.
+#   RFD3 uses to_q/to_k/to_v/to_o for attention projections (verified in
+#   `Linear layer name patterns` audit). BiomedBERT uses query/key/value/dense
+#   so it is NOT matched by default; we also exclude its module prefix to be safe.
+# exclude_prefixes:
+#   Dotted module-name prefixes that are NEVER wrapped. text_encoder covers the
+#   frozen BiomedBERT tree.
+# trainable_prefixes:
+#   Besides LoRA adapters, also keep these module subtrees trainable.
+#   The text_projection (zero-init Linear 768->384) lives under token_initializer.
+
+target_suffixes:
+  - to_q
+  - to_k
+  - to_v
+  - to_o
+r: 16
+alpha: 16
+dropout: 0.0
+exclude_prefixes:
+  - text_encoder
+trainable_prefixes:
+  - token_initializer.text_projection

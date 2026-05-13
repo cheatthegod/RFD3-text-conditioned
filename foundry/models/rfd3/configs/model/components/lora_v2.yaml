@@ -1,0 +1,21 @@
+# v2.0 LoRA configuration. See RFD3_Text_Conditioned_FineTuning_Plan_v2.md §2.4.
+#
+# Differences vs v1.3 (lora.yaml):
+#   - r 16 -> 32 (doubles attention adaptation capacity, ~4.3M trainable adapters)
+#   - dropout 0.0 -> 0.05 (modest regularisation against overfitting on text->fold)
+#   - trainable_prefixes also retains the v2.0 cross-attn modules.
+
+target_suffixes:
+  - to_q
+  - to_k
+  - to_v
+  - to_o
+r: 128
+alpha: 128
+dropout: 0.05
+exclude_prefixes:
+  - text_encoder
+trainable_prefixes:
+  - token_initializer.text_projection
+  - token_initializer.text_hidden_projection
+  - diffusion_module.diffusion_transformer.text_cross_attn_blocks

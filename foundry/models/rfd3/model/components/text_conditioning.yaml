@@ -1,0 +1,12 @@
+# Path A text conditioning (v1 minimal). See RFD3_Text_Conditioned_FineTuning_Plan.md §6 / §7.3.
+# Consumed by rfd3.model.RFD3.RFD3 via its `text_conditioning` kwarg.
+
+encoder:
+  _target_: rfd3.model.text_conditioning.text_encoder.FrozenBiomedBERT
+  model_name: microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext
+  max_length: 256
+
+projection:
+  _target_: rfd3.model.text_conditioning.text_projection.TextProjection
+  c_text: 768
+  # c_s is injected by RFD3.__init__ to match the model's token single dim.

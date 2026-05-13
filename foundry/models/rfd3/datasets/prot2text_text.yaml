@@ -1,0 +1,26 @@
+# Top-level datasets config for Path A text-conditioned training.
+# Inherits design_base and swaps in our enzyme-only text-annotated training set.
+# Drops the PDB training defaults -- design_base pulls `pdb/rfd3_train_interface`
+# and `pdb/rfd3_train_pn_unit`, both of which expect RosettaCommons-internal paths
+# (/projects/ml/...) that don't exist in this local tree.
+
+defaults:
+  - design_base
+  - train/prot2text_full@train.prot2text_full
+  - val/prot2text_val@val.prot2text_val
+  - val/prot2text_val_enzyme@val.prot2text_val_enzyme
+  - val/prot2text_test@val.prot2text_test            # POST-TRAINING: test set re-added for final eval only
+  - _self_
+
+train:
+  # Disable PDB training datasets from design_base.
+  pdb: null
+
+# v1.3 (post-audit): in-training val shows TWO held-out loss curves ONLY on
+# val_full + val_enzyme subset. test_full is DELIBERATELY EXCLUDED from this
+# block to prevent test leakage -- it's reserved for final offline evaluation
+# and should only be touched after training + ckpt selection.
+val:
+  unconditional: null
+  unconditional_deep: null
+  indexed: null

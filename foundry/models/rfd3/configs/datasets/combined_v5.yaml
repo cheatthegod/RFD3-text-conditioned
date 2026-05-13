@@ -1,0 +1,16 @@
+# v5.1 dataset: 75.9K dedup training split + arctic-online-encoded val splits.
+
+defaults:
+  - design_base
+  - train/combined_v5_dedup_train@train.combined_v5_dedup
+  - val/combined_v2_val_arctic@val.combined_v2_val
+  - val/val_rcsb80_arctic@val.val_rcsb80
+  - _self_
+
+train:
+  pdb: null
+
+val:
+  unconditional: null
+  unconditional_deep: null
+  indexed: null

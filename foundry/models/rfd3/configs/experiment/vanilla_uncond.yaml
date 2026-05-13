@@ -1,0 +1,25 @@
+# @package _global_
+# Pure vanilla RFD3: no text conditioning, no LoRA, no v2 add-ons.
+# For loading official rfd3_latest.ckpt cleanly.
+
+defaults:
+  - override /model: rfd3_base
+  - override /datasets: combined_v3
+  - override /paths/data: combined_v2_local
+  - _self_
+
+paths:
+  log_dir: /data/workspace/caiqingran/protein_design_v2/logs/rfd3_vanilla_sanity
+
+name: rfd3-vanilla-uncond
+tags:
+  - vanilla
+  - sanity
+project: rfd3_vanilla
+ckpt_path: /data/workspace/caiqingran/protein_design_v2/ckpts/rfd3_latest.ckpt
+
+trainer:
+  precision: bf16-mixed
+  validate_every_n_epochs: 1
+
+text_cfg_drop_prob: 0.0

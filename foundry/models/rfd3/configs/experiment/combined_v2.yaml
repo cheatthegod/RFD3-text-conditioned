@@ -1,0 +1,47 @@
+# @package _global_
+# v2.0 architecture × combined AFDB-plDDT-filtered + RCSB-PDB-cleaned dataset.
+
+defaults:
+  - override /model: rfd3_text_conditioned_v2
+  - override /datasets: combined_v2
+  - override /paths/data: combined_v2_local
+  - _self_
+
+paths:
+  log_dir: /data/workspace/caiqingran/protein_design_v2/logs/rfd3_combined_v2
+
+name: rfd3-combined-v2
+tags:
+  - text-conditioning
+  - v2.0
+  - cross-attn
+  - combined
+  - afdb-plddt-filtered
+  - rcsb-pdb
+project: rfd3_combined_v2
+
+# Hot-start from RFD3 base ckpt (epoch 570).
+ckpt_path: ${oc.env:FOUNDRY_CKPT_V2,/data/workspace/caiqingran/protein_design_v2/ckpts/rfd3_latest.ckpt}
+
+trainer:
+  # 2 new epochs over ~483K combined train. ckpt_epoch=570; max_epochs = 570 + 1 + 2 = 573.
+  max_epochs: 573
+  n_examples_per_epoch: 483032
+  precision: bf16-mixed
+  grad_accum_steps: 8
+  validate_every_n_epochs: 1
+  checkpoint_every_n_epochs: 1
+  prevalidate: false
+  limit_val_batches: 50
+  simple_val_loss: true
+
+dataloader:
+  val:
+    n_fallback_retries: 4
+
+text_cfg_drop_prob: 0.15
+
+datasets:
+  global_transform_args:
+    meta_conditioning_probabilities:
+      calculate_hbonds: 0.0

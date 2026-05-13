@@ -1,0 +1,53 @@
+# @package _global_
+# v5.1 (arctic): swap SapBERT -> arctic-embed-l-v2.0 (1024-dim). All other v5
+# choices preserved:
+#   (1) CFG gate init_gate=0.1 + 18-block AdaLN-Zero
+#   (2) CFG bug fix: use_classifier_free_guidance defaulted False at inference -> True
+#   (3) Data: 75.9K dedup (MMseqs2-50%) instead of 130K with near-duplicates
+# Restart from VANILLA RFD3 ckpt for clean comparison.
+
+defaults:
+  - override /model: rfd3_text_conditioned_v5
+  - override /datasets: combined_v5
+  - override /paths/data: combined_v2_local
+  - _self_
+
+paths:
+  log_dir: /data/workspace/caiqingran/protein_design_v2/logs/rfd3_combined_v5
+
+name: rfd3-combined-v5
+tags:
+  - text-conditioning
+  - v5
+  - arctic-embed-l-v2.0
+  - ada-ln-zero
+  - cross-attn-gate-0.1
+  - cfg-enabled
+  - dedup-75k
+project: rfd3_combined_v5
+
+# Warm-start from VANILLA RFD3 (clean restart, NOT v4).
+ckpt_path: /data/workspace/caiqingran/protein_design_v2/ckpts/rfd3_latest.ckpt
+
+trainer:
+  # vanilla had run through epoch 570; reserve 3 new epochs for V5.
+  max_epochs: 573
+  n_examples_per_epoch: 75900
+  precision: bf16-mixed
+  grad_accum_steps: 2
+  validate_every_n_epochs: 1
+  checkpoint_every_n_epochs: 1
+  prevalidate: false
+  limit_val_batches: 50
+  simple_val_loss: true
+
+dataloader:
+  val:
+    n_fallback_retries: 4
+
+text_cfg_drop_prob: 0.15
+
+datasets:
+  global_transform_args:
+    meta_conditioning_probabilities:
+      calculate_hbonds: 0.0

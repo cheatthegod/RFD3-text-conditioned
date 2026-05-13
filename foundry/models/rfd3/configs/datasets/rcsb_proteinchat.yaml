@@ -1,0 +1,15 @@
+# Top-level datasets config for the RCSB-PDB ProteinChat-style v2 training.
+
+defaults:
+  - design_base
+  - train/rcsb_proteinchat_train@train.rcsb_proteinchat
+  - val/rcsb_proteinchat_val@val.rcsb_proteinchat_val
+  - _self_
+
+train:
+  pdb: null
+
+val:
+  unconditional: null
+  unconditional_deep: null
+  indexed: null

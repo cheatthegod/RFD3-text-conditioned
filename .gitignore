@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# Env / secrets
+.env
+.env.*
+*.key
+*.pem
+credentials*
+auth.json
+
+# Checkpoints / model weights
+*.ckpt
+*.pth
+*.pt
+*.bin
+*.safetensors
+
+# Data caches
+*.npy
+*.npz
+*.parquet
+*.h5
+*.hdf5
+local_data/
+text_cache/
+.cache/
+
+# Outputs
+outputs/
+checkpoints/
+ckpts/
+wandb/
+lightning_logs/
+logs/
+runs/
+
+# Large binary
+*.zip
+*.tar
+*.tar.gz
+*.gz
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

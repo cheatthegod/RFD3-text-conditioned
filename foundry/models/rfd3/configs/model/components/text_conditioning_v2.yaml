@@ -1,0 +1,20 @@
+# v2.0 text conditioning: PubMedBERT-large + per-token hidden projection for cross-attn.
+# See RFD3_Text_Conditioned_FineTuning_Plan_v2.md §2.1, §2.2.
+
+encoder:
+  _target_: rfd3.model.text_conditioning.text_encoder.FrozenBiomedBERT
+  # Larger biomedical encoder (1024 hidden, 340M frozen params).
+  model_name: microsoft/BiomedNLP-PubMedBERT-large-uncased-abstract
+  max_length: 256
+  # return_hidden gets force-set True by RFD3.__init__ when v2 hidden_projection is configured.
+  return_hidden: true
+
+projection:
+  _target_: rfd3.model.text_conditioning.text_projection.TextProjection
+  c_text: 1024  # PubMedBERT-large hidden_size
+  # c_s is injected by RFD3.__init__ to match the model's token single dim.
+
+hidden_projection:
+  _target_: rfd3.model.text_conditioning.text_projection.TextHiddenProjection
+  c_text: 1024
+  # c_s injected by RFD3.__init__.

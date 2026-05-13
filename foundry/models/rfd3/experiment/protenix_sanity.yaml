@@ -1,0 +1,49 @@
+# @package _global_
+# Sanity-check finetune: Protenix-curated experimental PDB structures
+# with fixed null text embedding (zeros -> projection -> AdaLN bias).
+# Hot-starts from epoch-0573 path-a checkpoint to verify whether the
+# "compact-ball" failure mode goes away when (a) we train on real PDB
+# instead of AlphaFold predictions, and (b) text conditioning is removed.
+
+defaults:
+  - override /model: rfd3_text_conditioned
+  - override /datasets: protenix_sanity
+  - override /paths/data: prot2text_local
+  - _self_
+
+paths:
+  log_dir: /home/ubuntu/cqr_files/protein_design/COT_enzyme_design/logs/rfd3_protenix_sanity
+
+name: rfd3-protenix-sanity
+tags:
+  - sanity-check
+  - protenix
+  - null-text-embedding
+project: rfd3_protenix_sanity
+
+ckpt_path: /home/ubuntu/cqr_files/protein_design/COT_enzyme_design/logs/rfd3_path_a/train/rfd3-path-a-text-cond/2026-04-23_23-05_JOB_default/ckpt/epoch-0573.ckpt
+
+trainer:
+  # 12173 train PDBs, 641 val. 4 H100s, batch=8 effective => ~380 steps/epoch.
+  n_examples_per_epoch: 12173
+  max_epochs: 584              # 573 ckpt + 1 autoincrement + 10 new epochs
+  precision: bf16-mixed
+  grad_accum_steps: 4
+  validate_every_n_epochs: 1
+  checkpoint_every_n_epochs: 1
+  prevalidate: false
+  limit_val_batches: 30
+  simple_val_loss: true
+
+dataloader:
+  val:
+    n_fallback_retries: 4
+
+# Training-time CFG dropout: text is already null, so dropping doesn't matter.
+# Set to 0 so we are unambiguously running fixed-null mode.
+text_cfg_drop_prob: 0.0
+
+datasets:
+  global_transform_args:
+    meta_conditioning_probabilities:
+      calculate_hbonds: 0.0

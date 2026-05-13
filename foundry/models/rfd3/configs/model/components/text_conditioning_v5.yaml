@@ -1,0 +1,24 @@
+# v5.1 text conditioning: Snowflake arctic-embed-l-v2.0 (1024-dim XLM-RoBERTa-large) +
+# per-token hidden projection + AdaLN-Zero.
+# Rationale: arctic-embed-l-v2.0 is contrastively-trained on retrieval pairs (high
+# discriminative per-token signal), 1024-dim hidden, 568M frozen params, multilingual
+# English-strong. Replaces SapBERT-768 in V5.0.
+
+encoder:
+  _target_: rfd3.model.text_conditioning.text_encoder.FrozenBiomedBERT
+  # arctic-embed-l-v2.0 = XLM-RoBERTa-large backbone (1024 hidden, 24 layers, 568M frozen)
+  model_name: Snowflake/snowflake-arctic-embed-l-v2.0
+  max_length: 256
+  # return_hidden gets force-set True by RFD3.__init__ when hidden_projection is configured.
+  return_hidden: true
+  trust_remote_code: true
+
+projection:
+  _target_: rfd3.model.text_conditioning.text_projection.TextProjection
+  c_text: 1024  # arctic-l-v2.0 hidden_size
+  # c_s is injected by RFD3.__init__ to match the model's token single dim.
+
+hidden_projection:
+  _target_: rfd3.model.text_conditioning.text_projection.TextHiddenProjection
+  c_text: 1024
+  # c_s injected by RFD3.__init__.

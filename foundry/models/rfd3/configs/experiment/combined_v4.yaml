@@ -1,0 +1,46 @@
+# @package _global_
+# v4: bug-fixed v2.0 architecture (Kaiming init for cross-attn o_proj +
+# TextHiddenProjection, LayerNorm), LoRA r=128, warm-start from vanilla.
+# Goal: actually train cross-attn (gate moves > 0) and improve scRMSD designability.
+
+defaults:
+  - override /model: rfd3_text_conditioned_v2
+  - override /datasets: combined_v3
+  - override /paths/data: combined_v2_local
+  - _self_
+
+paths:
+  log_dir: /data/workspace/caiqingran/protein_design_v2/logs/rfd3_combined_v4
+
+name: rfd3-combined-v4
+tags:
+  - text-conditioning
+  - v2.0-bugfix
+  - cross-attn-active
+  - lora-r128
+project: rfd3_combined_v4
+
+# Warm-start from VANILLA RFD3 (not v3 broken ckpt) so cross-attn starts fresh.
+ckpt_path: /data/workspace/caiqingran/protein_design_v2/ckpts/rfd3_latest.ckpt
+
+trainer:
+  max_epochs: 575
+  n_examples_per_epoch: 130000
+  precision: bf16-mixed
+  grad_accum_steps: 2
+  validate_every_n_epochs: 1
+  checkpoint_every_n_epochs: 1
+  prevalidate: false
+  limit_val_batches: 50
+  simple_val_loss: true
+
+dataloader:
+  val:
+    n_fallback_retries: 4
+
+text_cfg_drop_prob: 0.15
+
+datasets:
+  global_transform_args:
+    meta_conditioning_probabilities:
+      calculate_hbonds: 0.0

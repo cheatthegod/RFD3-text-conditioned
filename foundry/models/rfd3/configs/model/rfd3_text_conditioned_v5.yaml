@@ -1,0 +1,30 @@
+# v5.1 model config: arctic-embed-l-v2.0 (1024-dim) + GatedCrossAttention (gate=0.1 init) +
+# AdaLN-Zero modulation at all 18 blocks + LoRA r=32.
+# Changes from v5.0: SapBERT-768 -> arctic-l-1024 (text encoder swap only).
+# Note: c_text_hidden (cross-attn K/V input) stays at 768 because TextHiddenProjection
+# projects 1024 -> c_token=768 BEFORE cross-attn. c_text (AdaLN-Zero) uses raw pooled
+# 1024 from the encoder (no projection).
+
+defaults:
+  - rfd3_base
+  - components/text_conditioning_v5@net.text_conditioning
+  - components/lora_v2@net.lora
+  - _self_
+
+# Inject text cross-attention + AdaLN-Zero config into LocalTokenTransformer.
+# n_block defaults to 18 in rfd3_net.yaml; every_k=6 -> cross-attn at blocks 6/12/18.
+# AdaLN-Zero is applied at all 18 blocks.
+net:
+  diffusion_module:
+    diffusion_transformer:
+      text_cross_attn:
+        every_k: 6
+        n_heads: 8
+        dropout: 0.0
+        # c_text_hidden = c_token (after TextHiddenProjection projects 1024 -> 768).
+        c_text_hidden: 768
+        # v5: non-zero starting point so signal flows even early in training.
+        init_gate: 0.1
+      ada_ln_zero:
+        # arctic-l hidden = 1024 (raw pooled CLS); modulation does 1024 -> 3*c_token internally.
+        c_text: 1024

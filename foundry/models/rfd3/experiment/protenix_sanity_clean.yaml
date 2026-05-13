@@ -1,0 +1,52 @@
+# @package _global_
+# Sanity-check (CLEAN variant): Protenix-curated experimental PDBs with fixed
+# null text embedding, hot-started from BASE RFD3 ckpt (no Path A bias).
+#
+# Difference from protenix_sanity.yaml:
+#   - ckpt_path = rfd3_latest.ckpt (base, no LoRA/projection/AF2 adaptation)
+#   - more epochs (30 vs 10) since LoRA/projection start at init
+#
+# Goal: isolate "architecture + clean PDB + null text" without any AF2 bias.
+
+defaults:
+  - override /model: rfd3_text_conditioned
+  - override /datasets: protenix_sanity
+  - override /paths/data: prot2text_local
+  - _self_
+
+paths:
+  log_dir: /home/ubuntu/cqr_files/protein_design/COT_enzyme_design/logs/rfd3_protenix_sanity_clean
+
+name: rfd3-protenix-sanity-clean
+tags:
+  - sanity-check
+  - protenix
+  - null-text-embedding
+  - base-rfd3
+project: rfd3_protenix_sanity_clean
+
+# BASE RFD3 ckpt (epoch 570) — no Path A finetuning, no AF2 bias.
+ckpt_path: /home/ubuntu/.foundry/checkpoints/rfd3_latest.ckpt
+
+trainer:
+  # 12173 train PDBs, 641 val. 30 new epochs from epoch 570.
+  n_examples_per_epoch: 12173
+  max_epochs: 601                # 570 (base) + 1 (autoincrement) + 30 new
+  precision: bf16-mixed
+  grad_accum_steps: 4
+  validate_every_n_epochs: 1
+  checkpoint_every_n_epochs: 2
+  prevalidate: false
+  limit_val_batches: 30
+  simple_val_loss: true
+
+dataloader:
+  val:
+    n_fallback_retries: 4
+
+text_cfg_drop_prob: 0.0
+
+datasets:
+  global_transform_args:
+    meta_conditioning_probabilities:
+      calculate_hbonds: 0.0

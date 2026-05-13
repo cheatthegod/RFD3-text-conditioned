@@ -1,0 +1,65 @@
+# @package _global_
+# Path A text conditioning experiment (v1 minimal).
+# See RFD3_Text_Conditioned_FineTuning_Plan.md §7.3 / §9.
+
+defaults:
+  - override /model: rfd3_text_conditioned
+  - override /datasets: prot2text_text
+  - override /paths/data: prot2text_local
+  - _self_
+
+paths:
+  # Override RosettaCommons-internal log root so training writes to our local tree.
+  log_dir: /home/ubuntu/cqr_files/protein_design/COT_enzyme_design/logs/rfd3_path_a
+
+name: rfd3-path-a-text-cond
+tags:
+  - text-conditioning
+  - path-a
+  - enzyme-only
+project: rfd3_text_conditioning
+
+# Hot-start from the production RFD3 checkpoint.
+# The user should set FOUNDRY_CKPT env var, or override ckpt_path on the CLI.
+ckpt_path: ${oc.env:FOUNDRY_CKPT,${oc.env:HOME}/.foundry/checkpoints/rfd3_latest.ckpt}
+
+trainer:
+  # v1.3 training accounting:
+  #   n_examples_per_epoch = full train set size (each epoch truly traverses all data).
+  #   FabricTrainer loads ckpt at epoch 570 then +1, so max_epochs = 570 + desired_new_epochs + 1.
+  #   Here: 3 new epochs over 236,863 train samples = ~710K examples.
+  n_examples_per_epoch: 236863
+  max_epochs: 574              # 570 (ckpt) + 1 (autoincrement) + 3 new epochs
+  precision: bf16-mixed
+  grad_accum_steps: 8
+  # v1.3: in-training val uses simple_val_loss path (single-step diffusion loss
+  # on held-out val/test_full wrapped by our TextConditionedDatasetWrapper).
+  validate_every_n_epochs: 1
+  checkpoint_every_n_epochs: 1
+  prevalidate: false
+  limit_val_batches: 50       # ~50 val batches/epoch = ~12/GPU ≈ 3-5 min
+  # Enable the simple val-loss path in AADesignTrainer (no full rollout).
+  simple_val_loss: true
+
+# Override dataloader n_fallback_retries for val: the upstream default is 0
+# (because stock RFD3 val uses ContigJsonDataset, which never fails at the
+# transform stage). We use StructuralDatasetWrapper which parses real PDBs,
+# so some examples fail at transforms (e.g. `MaskPolymerResiduesWithUnresolvedFrameAtoms`);
+# without fallbacks the first bad example crashes the entire val loop.
+dataloader:
+  val:
+    n_fallback_retries: 4
+
+# Training-time CFG dropout probability (read by AADesignTrainer).
+text_cfg_drop_prob: 0.10
+
+# v1.3: disable the CalculateHbondsPlus transform (requires hbplus executable
+# which isn't installed locally). Text conditioning replaces the function signal
+# that H-bond features provide; v1 ablation can revisit if EC-recovery stalls.
+datasets:
+  global_transform_args:
+    meta_conditioning_probabilities:
+      calculate_hbonds: 0.0
+
+# Inference-time CFG scale (read by ConditionalDiffusionSampler).
+# Set through the sampler config override; leaves baseline behaviour elsewhere.

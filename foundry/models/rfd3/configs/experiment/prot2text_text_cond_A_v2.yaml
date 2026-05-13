@@ -1,0 +1,50 @@
+# @package _global_
+# v2.0 experiment: PubMedBERT-large + GatedCrossAttention + LoRA r=32.
+# Trains on the expanded ~500K SwissProt+AFDB dataset for 8 epochs.
+# See RFD3_Text_Conditioned_FineTuning_Plan_v2.md §4.
+
+defaults:
+  - override /model: rfd3_text_conditioned_v2
+  - override /datasets: prot2text_v2_full
+  - override /paths/data: prot2text_v2_local
+  - _self_
+
+paths:
+  log_dir: /data/workspace/caiqingran/protein_design_v2/logs/rfd3_path_a_v2
+
+name: rfd3-path-a-text-cond-v2
+tags:
+  - text-conditioning
+  - path-a
+  - v2.0
+  - cross-attn
+project: rfd3_text_conditioning_v2
+
+# Hot-start from v1.3 epoch-573 checkpoint (carried over to lthpc).
+# v2.0 modules are zero-init / gate=0, so this load gives bit-exact v1.3 baseline.
+ckpt_path: ${oc.env:FOUNDRY_CKPT_V2,/data/workspace/caiqingran/protein_design_v2/ckpts/v1.3_epoch_0573.ckpt}
+
+trainer:
+  # v2.0 expanded dataset: ~470K train. 8 new epochs.
+  # Ckpt epoch starts at 573 -> max_epochs = 573 + 1 + 8 = 582.
+  n_examples_per_epoch: 470000
+  max_epochs: 582
+  precision: bf16-mixed
+  grad_accum_steps: 8
+  validate_every_n_epochs: 1
+  checkpoint_every_n_epochs: 1
+  prevalidate: false
+  limit_val_batches: 50
+  simple_val_loss: true
+
+dataloader:
+  val:
+    n_fallback_retries: 4
+
+# v2.0: stronger CFG dropout to encourage learnable null embedding.
+text_cfg_drop_prob: 0.15
+
+datasets:
+  global_transform_args:
+    meta_conditioning_probabilities:
+      calculate_hbonds: 0.0
